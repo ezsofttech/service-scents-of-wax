@@ -292,11 +292,11 @@ export class WebhooksService {
   ) {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      'X-UnBoxIO-Event': event,
+      'X-ScentsOfWax-Event': event,
     };
     if (secret) {
       const sig = createHmac('sha256', secret).update(body).digest('hex');
-      headers['X-UnBoxIO-Signature'] = `sha256=${sig}`;
+      headers['X-ScentsOfWax-Signature'] = `sha256=${sig}`;
     }
     try {
       const res = await fetch(url, { method: 'POST', headers, body });

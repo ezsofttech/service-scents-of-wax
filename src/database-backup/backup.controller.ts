@@ -114,15 +114,17 @@ export class BackupController {
   }
 
   @Post('cleanup')
+  @Public()
   @ApiOperation({
-    summary: 'Manually trigger retention cleanup of old database backups',
+    summary:
+      'Truncate all public database tables while preserving schema and _prisma_migrations (non-production only)',
   })
   async cleanup() {
-    const deletedCount = await this.backupService.cleanupOldBackups();
+    const result = await this.backupService.cleanDatabase();
     return {
       success: true,
-      message: `Database backup cleanup completed successfully. Deleted ${deletedCount} file(s).`,
-      deletedCount,
+      message: `Database cleaned successfully. Truncated ${result.truncatedTables} table(s).`,
+      ...result,
     };
   }
 }

@@ -2,6 +2,7 @@ import {
   Injectable,
   Logger,
   InternalServerErrorException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaClient } from '@prisma/client';
@@ -280,6 +281,59 @@ export class BackupService {
     } catch (error: any) {
       this.logger.error(`Failed to execute backup cleanup: ${error.message}`);
       return 0;
+    }
+  }
+
+  /**
+   * Truncates all public data tables (preserving schema, indexes, FKs, and _prisma_migrations).
+   * Blocked in production environments.
+   */
+  async cleanDatabase(): Promise<{ truncatedTables: number; tables: string[] }> {
+    const nodeEnv =
+      this.config.get<string>('NODE_ENV') ?? process.env.NODE_ENV;
+    if (nodeEnv === 'production') {
+      throw new ForbiddenException('Database cleanup is disabled in production');
+    }
+
+    const client = await this.getClient();
+    try {
+      const rows = await client.$queryRawUnsafe<Array<{ table_name: string }>>(
+        `SELECT c.relname AS table_name
+         FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = 'public'
+           AND c.relkind IN ('r', 'p')
+           AND NOT c.relispartition
+           AND c.relname <> '_prisma_migrations'
+         ORDER BY c.relname;`,
+      );
+
+      const tables = rows.map((r) => r.table_name);
+      if (tables.length === 0) {
+        return { truncatedTables: 0, tables: [] };
+      }
+
+      const tableList = tables
+        .map((t) => `"${t.replace(/"/g, '""')}"`)
+        .join(', ');
+      await client.$executeRawUnsafe(
+        `TRUNCATE TABLE ${tableList} RESTART IDENTITY CASCADE;`,
+      );
+
+      this.logger.log(
+        `Database cleaned successfully. Truncated ${tables.length} table(s).`,
+      );
+      return { truncatedTables: tables.length, tables };
+    } catch (error: any) {
+      if (error instanceof ForbiddenException) {
+        throw error;
+      }
+      this.logger.error(`Database cleanup failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Database cleanup failed: ${error.message}`,
+      );
+    } finally {
+      await this.releaseClient(client);
     }
   }
 }

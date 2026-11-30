@@ -194,7 +194,7 @@ export class AdminThemeService {
     if (panelType === PanelType.ADMIN) {
       defaultData = {
         ...defaultData,
-        siteName: 'UnBoxIO Admin',
+        siteName: 'Scents Of Wax Admin',
         tagline: 'Head-office control center',
         logoUrl:
           'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=120&h=120&fit=crop&q=80',
@@ -218,12 +218,12 @@ export class AdminThemeService {
         headingFontFamily: 'Inter, sans-serif',
         baseFontSize: '14px',
         customCss:
-          '/* Custom styling overrides for UnBoxIO Superadmin Console */\nbody {\n  -webkit-font-smoothing: antialiased;\n}',
+          '/* Custom styling overrides for Scents Of Wax Superadmin Console */\nbody {\n  -webkit-font-smoothing: antialiased;\n}',
       };
     } else if (panelType === PanelType.FRANCHISE) {
       defaultData = {
         ...defaultData,
-        siteName: 'UnBoxIO Franchise',
+        siteName: 'Scents Of Wax Franchise',
         tagline: 'Franchise Partner Portal',
       };
     }

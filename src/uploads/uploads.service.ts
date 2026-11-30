@@ -206,11 +206,17 @@ export class UploadsService {
     return { ok: true as const, key };
   }
 
-  async adminUploadProductFile(
+  private async uploadAdminMediaFile(
+    prefix: string,
+    auditAction: string,
     file: Express.Multer.File,
     actor?: { userId?: string; ip?: string },
   ) {
-    const uniqueName = `products/og-${randomBytes(8).toString('hex')}`;
+    if (!file) {
+      throw new BadRequestException('File is required');
+    }
+
+    const uniqueName = `${prefix}${randomBytes(8).toString('hex')}`;
     const key = this.buildKey(uniqueName, file);
     const uploaded = await this.uploadExactFile(key, file);
 
@@ -230,7 +236,7 @@ export class UploadsService {
     if (actor?.userId) {
       await this.audit.log({
         userId: actor.userId,
-        action: 'uploads.admin-product-file.upload',
+        action: auditAction,
         resource: 'Upload',
         resourceId: uploaded.key,
         metadata: { mimeType: file.mimetype, size: String(file.size) },
@@ -239,6 +245,80 @@ export class UploadsService {
     }
 
     return uploaded;
+  }
+
+  private async getPrefixedFile(prefix: string, key: string) {
+    if (!key.startsWith(prefix)) {
+      throw new BadRequestException('Invalid file key');
+    }
+    return {
+      key,
+      url: await this.getPresignedUrl(key),
+    };
+  }
+
+  private async replacePrefixedFile(
+    prefix: string,
+    auditAction: string,
+    key: string,
+    file: Express.Multer.File,
+    actor?: { userId?: string; ip?: string },
+  ) {
+    if (!key.startsWith(prefix)) {
+      throw new BadRequestException('Invalid file key');
+    }
+    if (!file) {
+      throw new BadRequestException('File is required');
+    }
+
+    const uploaded = await this.replaceScopedFile(key, file);
+    if (actor?.userId) {
+      await this.audit.log({
+        userId: actor.userId,
+        action: auditAction,
+        resource: 'Upload',
+        resourceId: key,
+        metadata: { mimeType: file.mimetype, size: String(file.size) },
+        ip: actor.ip,
+      });
+    }
+    return uploaded;
+  }
+
+  private async deletePrefixedFile(
+    prefix: string,
+    auditAction: string,
+    key: string,
+    actor?: { userId?: string; ip?: string },
+  ) {
+    if (!key.startsWith(prefix)) {
+      throw new BadRequestException('Invalid file key');
+    }
+
+    await this.deleteFromStorage(key);
+    if (actor?.userId) {
+      await this.audit.log({
+        userId: actor.userId,
+        action: auditAction,
+        resource: 'Upload',
+        resourceId: key,
+        metadata: {},
+        ip: actor.ip,
+      });
+    }
+    return { ok: true as const, key };
+  }
+
+  async adminUploadProductFile(
+    file: Express.Multer.File,
+    actor?: { userId?: string; ip?: string },
+  ) {
+    return this.uploadAdminMediaFile(
+      'products/og-',
+      'uploads.admin-product-file.upload',
+      file,
+      actor,
+    );
   }
 
   async uploadMultipleFiles(
@@ -258,14 +338,7 @@ export class UploadsService {
   }
 
   async adminGetProductFile(key: string) {
-    const prefix = `products/og-`;
-    if (!key.startsWith(prefix)) {
-      throw new BadRequestException('Invalid file key');
-    }
-    return {
-      key,
-      url: await this.getPresignedUrl(key),
-    };
+    return this.getPrefixedFile('products/og-', key);
   }
 
   async adminReplaceProductFile(
@@ -273,46 +346,71 @@ export class UploadsService {
     file: Express.Multer.File,
     actor?: { userId?: string; ip?: string },
   ) {
-    const prefix = `products/og-`;
-    if (!key.startsWith(prefix)) {
-      throw new BadRequestException('Invalid file key');
-    }
-
-    const uploaded = await this.replaceScopedFile(key, file);
-    if (actor?.userId) {
-      await this.audit.log({
-        userId: actor.userId,
-        action: 'uploads.admin-product-file.replace',
-        resource: 'Upload',
-        resourceId: key,
-        metadata: { mimeType: file.mimetype, size: String(file.size) },
-        ip: actor.ip,
-      });
-    }
-    return uploaded;
+    return this.replacePrefixedFile(
+      'products/og-',
+      'uploads.admin-product-file.replace',
+      key,
+      file,
+      actor,
+    );
   }
 
   async adminDeleteProductFile(
     key: string,
     actor?: { userId?: string; ip?: string },
   ) {
-    const prefix = `products/og-`;
-    if (!key.startsWith(prefix)) {
-      throw new BadRequestException('Invalid file key');
-    }
+    return this.deletePrefixedFile(
+      'products/og-',
+      'uploads.admin-product-file.delete',
+      key,
+      actor,
+    );
+  }
 
-    await this.deleteFromStorage(key);
-    if (actor?.userId) {
-      await this.audit.log({
-        userId: actor.userId,
-        action: 'uploads.admin-product-file.delete',
-        resource: 'Upload',
-        resourceId: key,
-        metadata: {},
-        ip: actor.ip,
-      });
-    }
-    return { ok: true as const, key };
+  async adminUploadCategoryFile(
+    file: Express.Multer.File,
+    actor?: { userId?: string; ip?: string },
+  ) {
+    return this.uploadAdminMediaFile(
+      'categories/og-',
+      'uploads.admin-category-file.upload',
+      file,
+      actor,
+    );
+  }
+
+  async adminListCategoryFiles() {
+    return this.listItems('categories/og-');
+  }
+
+  async adminGetCategoryFile(key: string) {
+    return this.getPrefixedFile('categories/og-', key);
+  }
+
+  async adminReplaceCategoryFile(
+    key: string,
+    file: Express.Multer.File,
+    actor?: { userId?: string; ip?: string },
+  ) {
+    return this.replacePrefixedFile(
+      'categories/og-',
+      'uploads.admin-category-file.replace',
+      key,
+      file,
+      actor,
+    );
+  }
+
+  async adminDeleteCategoryFile(
+    key: string,
+    actor?: { userId?: string; ip?: string },
+  ) {
+    return this.deletePrefixedFile(
+      'categories/og-',
+      'uploads.admin-category-file.delete',
+      key,
+      actor,
+    );
   }
 
   async franchiseUploadDocument(

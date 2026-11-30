@@ -92,6 +92,12 @@ export class RestoreService {
         }
       }
 
+      // 4b. Ensure partitioned audit tables (audit_log_YYYY_MM) are real partitions of PartitionedAuditLog
+      const skipChildPartitions = await this.ensureAuditPartitions(
+        client,
+        backupSchema,
+      );
+
       // 5. Temporarily disable foreign key validation by dropping constraints
       this.logger.log('Temporarily dropping foreign keys and indexes...');
       const dropFkCommands =
@@ -116,6 +122,7 @@ export class RestoreService {
       // 6. Truncate all tables
       this.logger.log('Truncating tables...');
       for (const tableName of Object.keys(backupSchema.tables)) {
+        if (skipChildPartitions.has(tableName)) continue;
         await client.$executeRawUnsafe(
           `TRUNCATE TABLE "${tableName}" CASCADE;`,
         );
@@ -123,7 +130,12 @@ export class RestoreService {
 
       // 7. Stream restore data dynamically from backup file
       this.logger.log('Streaming and inserting rows...');
-      await this.streamDataRestore(client, filePath, backupSchema);
+      await this.streamDataRestore(
+        client,
+        filePath,
+        backupSchema,
+        skipChildPartitions,
+      );
 
       // 8. Rebuild: indexes and foreign keys
       this.logger.log('Rebuilding indexes...');
@@ -131,7 +143,10 @@ export class RestoreService {
         const tableSchema = backupSchema.tables[tableName];
         for (const idx of tableSchema.indexes) {
           if (!idx.is_primary && idx.index_def) {
-            await client.$executeRawUnsafe(idx.index_def);
+            const idempotentIndexSql = idx.index_def
+              .replace(/^CREATE UNIQUE INDEX (?!IF NOT EXISTS)/i, 'CREATE UNIQUE INDEX IF NOT EXISTS ')
+              .replace(/^CREATE INDEX (?!IF NOT EXISTS)/i, 'CREATE INDEX IF NOT EXISTS ');
+            await client.$executeRawUnsafe(idempotentIndexSql);
           }
         }
       }
@@ -199,10 +214,63 @@ export class RestoreService {
     });
   }
 
+  private async ensureAuditPartitions(
+    client: PrismaClient,
+    backupSchema: DatabaseSchema,
+  ): Promise<Set<string>> {
+    const childPartitions = new Set<string>();
+    if (!backupSchema.tables['PartitionedAuditLog']) {
+      return childPartitions;
+    }
+
+    const parentRes = await client.$queryRawUnsafe<any[]>(
+      `SELECT relkind FROM pg_class WHERE relname = 'PartitionedAuditLog'`,
+    );
+    if (parentRes?.[0]?.relkind !== 'p') {
+      return childPartitions;
+    }
+
+    for (const tableName of Object.keys(backupSchema.tables)) {
+      const match = tableName.match(/^audit_log_(\d{4})_(\d{2})$/);
+      if (!match) continue;
+
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const nextYear = month === 12 ? year + 1 : year;
+      const nextMonth = month === 12 ? 1 : month + 1;
+      const fromStr = `${year}-${String(month).padStart(2, '0')}-01 00:00:00`;
+      const toStr = `${nextYear}-${String(nextMonth).padStart(2, '0')}-01 00:00:00`;
+
+      const partRes = await client.$queryRawUnsafe<any[]>(
+        `SELECT relispartition FROM pg_class WHERE relname = $1`,
+        tableName,
+      );
+      if (partRes.length > 0 && !partRes[0].relispartition) {
+        this.logger.log(
+          `Recreating detached table ${tableName} as partition of PartitionedAuditLog...`,
+        );
+        await client.$executeRawUnsafe(
+          `DROP TABLE IF EXISTS "${tableName}" CASCADE;`,
+        );
+      }
+
+      if (partRes.length === 0 || !partRes[0].relispartition) {
+        await client.$executeRawUnsafe(
+          `CREATE TABLE IF NOT EXISTS "${tableName}" PARTITION OF "PartitionedAuditLog" FOR VALUES FROM ('${fromStr}') TO ('${toStr}');`,
+        );
+      }
+
+      childPartitions.add(tableName);
+    }
+
+    return childPartitions;
+  }
+
   private async streamDataRestore(
     client: PrismaClient,
     filePath: string,
     schema: DatabaseSchema,
+    skipTables: Set<string> = new Set(),
   ): Promise<void> {
     const readStream = fs.createReadStream(filePath);
     const gunzip = this.compression.createGunzipStream();
@@ -248,32 +316,38 @@ export class RestoreService {
         }
         currentTable = null;
       } else if (currentTable) {
+        if (skipTables.has(currentTable)) continue;
+
         let rowStr = trimmed;
         if (rowStr.endsWith(',')) {
           rowStr = rowStr.slice(0, -1);
         }
+
+        let row: any;
         try {
-          const row = JSON.parse(rowStr);
-          currentRowsBatch.push(row);
-
-          // Calculate batch size dynamically to not exceed Postgres max parameter count (65,535)
-          const colsCount = Object.keys(row).length;
-          const maxBatch = colsCount > 0 ? Math.floor(60000 / colsCount) : 1000;
-          const batchLimit = Math.max(1, Math.min(1000, maxBatch));
-
-          if (currentRowsBatch.length >= batchLimit) {
-            await this.insertBatch(
-              client,
-              currentTable,
-              currentRowsBatch,
-              schema,
-            );
-            currentRowsBatch = [];
-          }
+          row = JSON.parse(rowStr);
         } catch (err: any) {
           this.logger.error(
             `Failed to parse row JSON in table ${currentTable}: ${trimmed}`,
           );
+          continue;
+        }
+
+        currentRowsBatch.push(row);
+
+        // Calculate batch size dynamically to not exceed Postgres max parameter count (65,535)
+        const colsCount = Object.keys(row).length;
+        const maxBatch = colsCount > 0 ? Math.floor(60000 / colsCount) : 1000;
+        const batchLimit = Math.max(1, Math.min(1000, maxBatch));
+
+        if (currentRowsBatch.length >= batchLimit) {
+          await this.insertBatch(
+            client,
+            currentTable,
+            currentRowsBatch,
+            schema,
+          );
+          currentRowsBatch = [];
         }
       }
     }

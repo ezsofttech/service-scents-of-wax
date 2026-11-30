@@ -147,7 +147,7 @@ export class RetentionService {
       // 4. Send notification (Welcome Email)
       await this.notificationService.notify({
         userId: customer.userId,
-        title: 'Welcome to UnBoxIO!',
+        title: 'Welcome to Scents Of Wax!',
         body: 'Thank you for registering. You have earned 20 loyalty points!',
         type: NotificationType.SYSTEM,
       });
@@ -1162,7 +1162,7 @@ export class RetentionService {
     await this.brevoService
       .sendEmail({
         to: normEmail,
-        subject: `Invitation to join UnBoxIO from ${referrer.user.email}`,
+        subject: `Invitation to join Scents Of Wax from ${referrer.user.email}`,
         htmlContent: emailHtml,
       })
       .catch((err) => {

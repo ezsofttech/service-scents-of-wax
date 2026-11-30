@@ -225,6 +225,7 @@ export class WebProductService {
       id: p.id,
       name: p.name,
       slug: p.slug,
+      features: p.features,
       description: p.description,
       price: finalPrice,
       mrpPrice: finalMrpPrice,
