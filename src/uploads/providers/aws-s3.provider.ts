@@ -14,16 +14,21 @@ export class AwsS3Provider {
   private readonly s3Client: S3Client;
 
   constructor(private readonly config: ConfigService) {
-    const AWS_ACCESS_KEY = this.config.getOrThrow<string>('AWS_ACCESS_KEY');
-    const AWS_SECRET_KEY = this.config.getOrThrow<string>('AWS_SECRET_KEY');
-    const AWS_REGION = this.config.getOrThrow<string>('AWS_REGION');
+    const accessKey = this.config.get<string>('AWS_ACCESS_KEY');
+    const secretKey = this.config.get<string>('AWS_SECRET_KEY');
+    const region = this.config.getOrThrow<string>('AWS_REGION');
 
+    // ECS dev uses the task role. Static keys remain for local and MinIO-style setups.
     this.s3Client = new S3Client({
-      region: AWS_REGION,
-      credentials: {
-        accessKeyId: AWS_ACCESS_KEY,
-        secretAccessKey: AWS_SECRET_KEY,
-      },
+      region,
+      ...(accessKey && secretKey
+        ? {
+            credentials: {
+              accessKeyId: accessKey,
+              secretAccessKey: secretKey,
+            },
+          }
+        : {}),
     });
   }
 
