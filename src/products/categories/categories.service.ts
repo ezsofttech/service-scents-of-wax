@@ -17,6 +17,7 @@ export type CategoryTreeNode = {
   id: string;
   name: string;
   slug: string;
+  photo: string | null;
   sortOrder: number;
   level?: number;
   children: CategoryTreeNode[];
@@ -204,6 +205,7 @@ export class CategoriesService {
         id: r.id,
         name: r.name,
         slug: r.slug,
+        photo: r.photo ?? null,
         sortOrder: r.sortOrder,
         level,
         children: build(r.id, level + 1),
@@ -257,7 +259,8 @@ export class CategoriesService {
     user: JwtUser,
     dto: {
       name: string;
-      slug: string;
+      slug?: string;
+      photo?: string | null;
       parentId?: string;
       sortOrder?: number;
     },
@@ -273,6 +276,7 @@ export class CategoriesService {
       data: {
         name: dto.name.trim(),
         slug: randomUUID(), // dto.slug.trim(),
+        photo: dto.photo?.trim() || null,
         parentId: dto.parentId?.trim() || null,
         sortOrder: dto.sortOrder ?? 0,
       },
@@ -315,6 +319,7 @@ export class CategoriesService {
     dto: {
       name?: string;
       slug?: string;
+      photo?: string | null;
       parentId?: string;
       sortOrder?: number;
     },
@@ -336,6 +341,7 @@ export class CategoriesService {
       data: {
         name: dto.name?.trim(),
         slug: dto.slug?.trim(),
+        photo: dto.photo === undefined ? undefined : dto.photo?.trim() || null,
         parentId: dto.parentId === '' ? null : dto.parentId,
         sortOrder: dto.sortOrder,
       },

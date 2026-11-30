@@ -13,6 +13,11 @@ export class CreateCategoryDto {
   @IsOptional()
   slug?: string;
 
+  @ApiPropertyOptional({ example: 'https://example.com/category-photo.jpg' })
+  @IsOptional()
+  @IsString()
+  photo?: string;
+
   @ApiProperty({ example: 'cmkduheufh' })
   @IsOptional()
   @IsString()

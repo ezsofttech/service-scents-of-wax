@@ -79,6 +79,8 @@ function parseCorsOrigins(): string[] | boolean {
     'http://127.0.0.1:3002',
     'http://127.0.0.1:3003',
     'http://192.168.29.151:3001',
+    'http://192.168.29.130:30000',
+    'http://192.168.29.151:8080',
     'https://web-unboxio.ezzme.com',
     'https://admin-unboxio.ezzme.com',
     'https://giftfactory-web.onrender.com',

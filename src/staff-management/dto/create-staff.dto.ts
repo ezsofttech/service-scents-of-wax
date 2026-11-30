@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class CreateStaffDto {
-  @ApiProperty({ example: 'staff@unboxio.local' })
+  @ApiProperty({ example: 'staff@scentsofwax.local' })
   @IsEmail()
   @IsNotEmpty()
   email!: string;

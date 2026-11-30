@@ -15,6 +15,7 @@ jest.mock('fs');
 describe('BackupService Cleanup', () => {
   let service: BackupService;
   let mockConfigService: any;
+  let mockPrismaService: any;
   let mockStorageService: any;
   let mockHistoryService: any;
 
@@ -24,6 +25,11 @@ describe('BackupService Cleanup', () => {
         if (key === 'BACKUP_RETENTION_HOURS') return '1';
         return defaultValue;
       }),
+    };
+
+    mockPrismaService = {
+      $queryRawUnsafe: jest.fn().mockResolvedValue([]),
+      $executeRawUnsafe: jest.fn().mockResolvedValue(0),
     };
 
     mockStorageService = {
@@ -40,7 +46,7 @@ describe('BackupService Cleanup', () => {
       providers: [
         BackupService,
         { provide: ConfigService, useValue: mockConfigService },
-        { provide: PrismaService, useValue: {} },
+        { provide: PrismaService, useValue: mockPrismaService },
         { provide: DatabaseIntrospectorService, useValue: {} },
         { provide: DependencyGraphService, useValue: {} },
         { provide: CompressionService, useValue: {} },
@@ -120,5 +126,35 @@ describe('BackupService Cleanup', () => {
     expect(mockHistoryService.deleteHistoryRecord).toHaveBeenCalledWith(
       'stale-backup.gfdb.gz',
     );
+  });
+
+  it('should truncate all returned public tables except _prisma_migrations', async () => {
+    mockPrismaService.$queryRawUnsafe.mockResolvedValue([
+      { table_name: 'Franchise' },
+      { table_name: 'PartitionedAuditLog' },
+      { table_name: 'User' },
+    ]);
+
+    const result = await service.cleanDatabase();
+
+    expect(result).toEqual({
+      truncatedTables: 3,
+      tables: ['Franchise', 'PartitionedAuditLog', 'User'],
+    });
+    expect(mockPrismaService.$executeRawUnsafe).toHaveBeenCalledWith(
+      'TRUNCATE TABLE "Franchise", "PartitionedAuditLog", "User" RESTART IDENTITY CASCADE;',
+    );
+  });
+
+  it('should reject cleanDatabase in production', async () => {
+    mockConfigService.get.mockImplementation((key: string, defaultValue?: any) => {
+      if (key === 'NODE_ENV') return 'production';
+      return defaultValue;
+    });
+
+    await expect(service.cleanDatabase()).rejects.toThrow(
+      'Database cleanup is disabled in production',
+    );
+    expect(mockPrismaService.$executeRawUnsafe).not.toHaveBeenCalled();
   });
 });

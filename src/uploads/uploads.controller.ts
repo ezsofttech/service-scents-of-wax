@@ -212,6 +212,72 @@ export class UploadsController {
     });
   }
 
+  @Post('admin/category')
+  @Roles(Role.SUPERADMIN, Role.ADMIN_STAFF)
+  @ApiOperation({ summary: 'Upload admin category photo' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UploadBinaryFileDto })
+  @UseInterceptors(FileInterceptor('file', multerOptions))
+  uploadAdminCategoryFile(
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: JwtUser,
+    @Ip() ip: string,
+  ) {
+    return this.uploadsService.adminUploadCategoryFile(file, {
+      userId: user.sub,
+      ip,
+    });
+  }
+
+  @Get('admin/category')
+  @Roles(Role.SUPERADMIN, Role.ADMIN_STAFF)
+  @ApiOperation({ summary: 'List admin category photos' })
+  listAdminCategoryFiles() {
+    return this.uploadsService.adminListCategoryFiles();
+  }
+
+  @Get('admin/category/:key')
+  @Roles(Role.SUPERADMIN, Role.ADMIN_STAFF)
+  @ApiOperation({ summary: 'Get admin category photo' })
+  @ApiParam({ name: 'key', example: 'categories/og-123__123-file.jpg' })
+  getAdminCategoryFile(@Param('key') key: string) {
+    return this.uploadsService.adminGetCategoryFile(key);
+  }
+
+  @Patch('admin/category/:key')
+  @Roles(Role.SUPERADMIN, Role.ADMIN_STAFF)
+  @ApiOperation({ summary: 'Replace admin category photo' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UploadBinaryFileDto })
+  @ApiParam({ name: 'key', example: 'categories/og-123__123-file.jpg' })
+  @UseInterceptors(FileInterceptor('file', multerOptions))
+  replaceAdminCategoryFile(
+    @Param('key') key: string,
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: JwtUser,
+    @Ip() ip: string,
+  ) {
+    return this.uploadsService.adminReplaceCategoryFile(key, file, {
+      userId: user.sub,
+      ip,
+    });
+  }
+
+  @Delete('admin/category/:key')
+  @Roles(Role.SUPERADMIN, Role.ADMIN_STAFF)
+  @ApiOperation({ summary: 'Delete admin category photo' })
+  @ApiParam({ name: 'key', example: 'categories/og-123__123-file.jpg' })
+  deleteAdminCategoryFile(
+    @Param('key') key: string,
+    @CurrentUser() user: JwtUser,
+    @Ip() ip: string,
+  ) {
+    return this.uploadsService.adminDeleteCategoryFile(key, {
+      userId: user.sub,
+      ip,
+    });
+  }
+
   @Post('franchise/document')
   @Roles(Role.FRANCHISE_OWNER, Role.FRANCHISE_STAFF)
   @ApiOperation({ summary: 'Upload franchise document' })

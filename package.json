@@ -32,6 +32,7 @@
     "update:db": "npx prisma db push && npx prisma generate",
     "prisma:seed": "prisma db seed",
     "prisma:seed-safe": "npm run prisma:generate && npm run prisma:seed",
+    "seed:superadmin": "ts-node prisma/seed.ts --only-superadmin",
     "seed:rbac": "ts-node scripts/seed-rbac.ts",
     "smoke:modules": "node scripts/smoke-modules.mjs",
     "seed:themes": "npm run seed:theme",

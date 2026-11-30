@@ -44,40 +44,46 @@ function clampInt(val: any, defaultVal = 0): number {
 }
 
 export async function main() {
+  const onlySuperadmin =
+    process.argv.includes('--only-superadmin') ||
+    process.env.SEED_ONLY_SUPERADMIN === 'true';
+
   const passwordHash = await bcrypt.hash('Password123!', 10);
 
-  // Extract actual view images from backups at start
-  try {
-    const pPath = path.join(process.cwd(), 'backups', 'mvs.products.json');
-    const vPath = path.join(process.cwd(), 'backups', 'mvs.productvariants.json');
-    if (fs.existsSync(pPath)) {
-      const pData = JSON.parse(fs.readFileSync(pPath, 'utf8'));
-      for (const p of pData) {
-        if (p.baseImageUrl) {
-          for (const img of p.baseImageUrl) {
-            if (img && typeof img === 'string' && img.startsWith('http') && !img.includes('placeholder')) {
-              if (!backupImageUrls.includes(img)) backupImageUrls.push(img);
+  if (!onlySuperadmin) {
+    // Extract actual view images from backups at start
+    try {
+      const pPath = path.join(process.cwd(), 'backups', 'mvs.products.json');
+      const vPath = path.join(process.cwd(), 'backups', 'mvs.productvariants.json');
+      if (fs.existsSync(pPath)) {
+        const pData = JSON.parse(fs.readFileSync(pPath, 'utf8'));
+        for (const p of pData) {
+          if (p.baseImageUrl) {
+            for (const img of p.baseImageUrl) {
+              if (img && typeof img === 'string' && img.startsWith('http') && !img.includes('placeholder')) {
+                if (!backupImageUrls.includes(img)) backupImageUrls.push(img);
+              }
             }
           }
         }
       }
-    }
-    if (fs.existsSync(vPath)) {
-      const vData = JSON.parse(fs.readFileSync(vPath, 'utf8'));
-      for (const v of vData) {
-        if (v.images) {
-          for (const img of v.images) {
-            if (img && typeof img === 'string' && img.startsWith('http') && !img.includes('placeholder')) {
-              if (!backupImageUrls.includes(img)) backupImageUrls.push(img);
+      if (fs.existsSync(vPath)) {
+        const vData = JSON.parse(fs.readFileSync(vPath, 'utf8'));
+        for (const v of vData) {
+          if (v.images) {
+            for (const img of v.images) {
+              if (img && typeof img === 'string' && img.startsWith('http') && !img.includes('placeholder')) {
+                if (!backupImageUrls.includes(img)) backupImageUrls.push(img);
+              }
             }
           }
         }
       }
+    } catch (e) {
+      console.error('Error extracting backup images:', e);
     }
-  } catch (e) {
-    console.error('Error extracting backup images:', e);
+    console.log(`Extracted ${backupImageUrls.length} actual view images from backups.`);
   }
-  console.log(`Extracted ${backupImageUrls.length} actual view images from backups.`);
 
   const adminFranchise = await prisma.franchise.upsert({
     where: { code: 'ADMIN-HQ' },
@@ -100,6 +106,32 @@ export async function main() {
     },
   });
 
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@scentsofwax.local' },
+    update: {
+      passwordHash,
+      franchiseId: adminFranchise.id,
+      franchiseOwnerId: adminFranchise.id,
+    },
+    create: {
+      email: 'admin@scentsofwax.local',
+      passwordHash,
+      role: Role.SUPERADMIN,
+      franchiseId: adminFranchise.id,
+      franchiseOwnerId: adminFranchise.id,
+    },
+  });
+
+  if (onlySuperadmin) {
+    console.log('Seeded superadmin only:', {
+      email: admin.email,
+      password: 'Password123!',
+      role: admin.role,
+      franchiseCode: adminFranchise.code,
+    });
+    return;
+  }
+
   const centralWarehouseFranchise = await prisma.franchise.upsert({
     where: { code: 'CENTRAL_WAREHOUSE' },
     update: {
@@ -118,22 +150,6 @@ export async function main() {
       city: 'HQ',
       postalCode: '000000',
       country: 'INDIA',
-    },
-  });
-
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@giftfactory.local' },
-    update: {
-      passwordHash,
-      franchiseId: adminFranchise.id,
-      franchiseOwnerId: adminFranchise.id,
-    },
-    create: {
-      email: 'admin@giftfactory.local',
-      passwordHash,
-      role: Role.SUPERADMIN,
-      franchiseId: adminFranchise.id,
-      franchiseOwnerId: adminFranchise.id,
     },
   });
 
@@ -832,9 +848,10 @@ export async function main() {
 
     await prisma.franchiseStock.upsert({
       where: {
-        franchiseId_productId: {
+        franchiseId_productId_variantId: {
           franchiseId: franchise.id,
           productId: prod.id,
+          variantId: '',
         },
       },
       update: { quantity: 10 },
@@ -926,7 +943,11 @@ export async function main() {
     });
     await prisma.franchiseStock.upsert({
       where: {
-        franchiseId_productId: { franchiseId: franchise.id, productId: row.id },
+        franchiseId_productId_variantId: {
+          franchiseId: franchise.id,
+          productId: row.id,
+          variantId: '',
+        },
       },
       update: { quantity: p.franchiseQty },
       create: {
@@ -1426,9 +1447,10 @@ export async function main() {
   });
   await prisma.franchiseStock.update({
     where: {
-      franchiseId_productId: {
+      franchiseId_productId_variantId: {
         franchiseId: franchise.id,
         productId: pSunrise.id,
+        variantId: '',
       },
     },
     data: { quantity: { decrement: lineQty } },
@@ -1468,9 +1490,10 @@ export async function main() {
   });
   await prisma.franchiseStock.update({
     where: {
-      franchiseId_productId: {
+      franchiseId_productId_variantId: {
         franchiseId: franchise.id,
         productId: posLine.id,
+        variantId: '',
       },
     },
     data: { quantity: { decrement: posQty } },

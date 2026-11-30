@@ -519,6 +519,7 @@ model Category {
   id        String     @id @default(cuid())
   name      String
   slug      String     @unique
+  photo     String?
   parentId  String?
   sortOrder Int        @default(0)
   parent    Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)

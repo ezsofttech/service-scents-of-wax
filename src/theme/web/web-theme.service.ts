@@ -30,7 +30,7 @@ export class WebThemeService {
     if (!theme) {
       theme = await this.prisma.theme.create({
         data: {
-          siteName: 'UnBoxIO',
+          siteName: 'Scents Of Wax',
           fontFamily: 'Inter, sans-serif',
           backgroundColor: '#ffffff',
           textColor: '#161615',
@@ -70,7 +70,7 @@ export class WebThemeService {
         })
       : this.prisma.theme.create({
           data: {
-            siteName: dto.siteName ?? 'UnBoxIO',
+            siteName: dto.siteName ?? 'Scents Of Wax',
             fontFamily: dto.fontFamily ?? 'Inter, sans-serif',
             backgroundColor: dto.backgroundColor ?? '#ffffff',
             textColor: dto.textColor ?? '#161615',
@@ -128,7 +128,7 @@ export class WebThemeService {
     const existingTheme = await this.prisma.theme.findFirst();
 
     const defaultValues = {
-      siteName: 'UnBoxIO',
+      siteName: 'Scents Of Wax',
       fontFamily: 'Inter, sans-serif',
       backgroundColor: '#ffffff',
       textColor: '#161615',

@@ -89,11 +89,11 @@ export class RevenueHtmlBuilder {
     const isFranchise = options?.isFranchiseView ?? (data.franchiseId != null);
     const title = isFranchise ? 'FRANCHISE REVENUE REPORT' : 'ADMIN REVENUE REPORT';
     const subtitle = isFranchise
-      ? 'UnBoxIO • Franchise financial performance summary'
-      : 'UnBoxIO • Admin financial performance summary';
+      ? 'Scents Of Wax • Franchise financial performance summary'
+      : 'Scents Of Wax • Admin financial performance summary';
     const footerLabel = isFranchise
-      ? 'UnBoxIO • Franchise Financial Report'
-      : 'UnBoxIO • Admin Financial Report';
+      ? 'Scents Of Wax • Franchise Financial Report'
+      : 'Scents Of Wax • Admin Financial Report';
 
     const periodStr = (data.period || 'DAY').toUpperCase();
     const franchiseCodeOrIdStr = data.franchiseCode || data.franchiseId || 'All Franchises';
@@ -107,8 +107,8 @@ export class RevenueHtmlBuilder {
 
     const logoData = this.getLogoBase64();
     const logoHtml = logoData
-      ? `<img src="data:image/png;base64,${logoData}" alt="UnBoxIO Logo" class="brand-logo-img">`
-      : `<div class="brand-logo-fallback">UnBoxIO</div>`;
+      ? `<img src="data:image/png;base64,${logoData}" alt="Scents Of Wax Logo" class="brand-logo-img">`
+      : `<div class="brand-logo-fallback">Scents Of Wax</div>`;
 
     // SVG Line Graph Construction
     const graphPoints = data.graphData || [];

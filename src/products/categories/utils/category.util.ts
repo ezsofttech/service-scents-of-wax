@@ -2,6 +2,7 @@ type CategoryNode = {
   id: string;
   name: string;
   slug: string;
+  photo?: string | null;
   sortOrder: number;
   children?: CategoryNode[];
 };
