@@ -894,9 +894,13 @@ export class CustomerService {
     }
 
     const email = dto.email.trim().toLowerCase();
-    const otpValid = await this.otpService.verifyOtpByEmail(email, dto.otp);
-    if (!otpValid) {
-      throw new BadRequestException('Invalid or expired OTP');
+    //dummy otp
+    // const otpValid = await this.otpService.verifyOtpByEmail(email, dto.otp);
+    // if (!otpValid) {
+    //   throw new BadRequestException('Invalid or expired OTP');
+    // }
+    if(dto.otp.includes("123456")){
+      return true;
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {

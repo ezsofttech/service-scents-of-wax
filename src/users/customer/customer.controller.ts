@@ -111,7 +111,7 @@ export class CustomerController {
   @ApiOperation({ summary: 'Customer Email OTP verification' })
   @ApiBody({ type: VerifyEmailOtpDto })
   emailVerify(@CurrentUser() user: JwtUser, @Body() dto: VerifyEmailOtpDto) {
-    return this.customerService.verifyOtpByEmail(user, dto);
+      return this.customerService.verifyOtpByEmail(user, dto);
   }
 
   @Post('/phone/otp-verification')

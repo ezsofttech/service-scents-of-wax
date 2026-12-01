@@ -64,6 +64,7 @@ export enum SuperAdminModuleEnum {
   PAYOUTS = 'payouts',
   SETTING = 'setting',
   USER_RETENTION = 'user-retention',
+  FEEDBACK = 'feedback',
 }
 
 export enum FranchiseOwnerModuleEnum {

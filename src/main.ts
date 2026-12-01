@@ -63,6 +63,7 @@ import { ReturnsFinancialModule } from './modules/returns-financial/returns-fina
 import { ProcurementModule } from './procurement/procurement.module';
 import { StarterBundlesModule } from './starter-bundles/starter-bundles.module';
 import { RevenueModule } from './revenue/revenue.module';
+import { FeedbackModule } from './feedback/feedback.module';
 function parseCorsOrigins(): string[] | boolean {
   const fromEnv = process.env.CORS_ORIGINS?.split(',')
     .map((o) => o.trim())
@@ -188,7 +189,8 @@ async function bootstrap() {
       ReturnsFinancialModule,
       ProcurementModule,
       StarterBundlesModule,
-      RevenueModule
+      RevenueModule,
+      FeedbackModule,
     ],
   });
   SwaggerModule.setup('swagger', app, swaggerDocument, {

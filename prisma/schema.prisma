@@ -2992,6 +2992,8 @@ model User {
   receivedRequestsV2    ReturnRequest[]        @relation("UserReceivedRequestsV2")
   starterBundlesCreated StarterBundle[]        @relation("BundleCreatedBy")
   uploadedMediaV2       ReturnMedia[]          @relation("UserUploadedMediaV2")
+  feedbacks             Feedback[]             @relation("UserFeedbacks")
+  reviewedFeedbacks     Feedback[]             @relation("FeedbackReviewer")
 }
 
 model UserDevice {
@@ -4045,5 +4047,38 @@ model WarehouseDefectiveInventory {
 
   product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
   variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+}
+
+enum FeedbackCategory {
+  GENERAL
+  BUG
+  FEATURE_REQUEST
+  PRODUCT
+  SERVICE
+  OTHER
+}
+
+model Feedback {
+  id           String           @id @default(cuid())
+  userId       String
+  name         String?
+  email        String?
+  subject      String
+  message      String
+  rating       Int?
+  category     FeedbackCategory @default(GENERAL)
+  adminNote    String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  isDeleted    Boolean          @default(false)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  user       User  @relation("UserFeedbacks", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("FeedbackReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, isDeleted])
+  @@index([category, isDeleted])
+  @@index([createdAt])
 }
 
