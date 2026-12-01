@@ -62,6 +62,7 @@ import { RetentionModule } from './retention/retention.module';
 import { ReturnsFinancialModule } from './modules/returns-financial/returns-financial.module';
 import { RecaptchaModule } from './recaptcha/recaptcha.module';
 import { ProcurementModule } from './procurement/procurement.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import * as fs from 'fs';
 
 @Module({
@@ -174,6 +175,7 @@ import * as fs from 'fs';
     ReturnsFinancialModule,
     ProcurementModule,
     RevenueModule,
+    FeedbackModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

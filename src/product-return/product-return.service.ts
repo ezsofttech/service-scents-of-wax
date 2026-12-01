@@ -455,6 +455,7 @@ export class ProductReturnService {
             altEmail: true,
             user: {
               select: {
+                id: true,
                 email: true,
               },
             },
@@ -2417,7 +2418,7 @@ export class ProductReturnService {
         data: {
           franchiseId,
           orderId: order?.id ?? null,
-          customerId: order?.customerId ?? null,
+          customerId: order?.customer?.user?.id ?? null,
           ...(supportsStockRequestField
             ? { stockRequestId: stockRequest?.id ?? null }
             : {}),
@@ -2520,7 +2521,7 @@ export class ProductReturnService {
       const returnRecord = await this.persistReturnRequest(tx, {
         franchiseId: order.franchiseId,
         orderId: order.id,
-        customerId: order.customerId ?? null,
+        customerId: order.customer?.user?.id ?? user.sub ?? null,
         stockRequestId: null,
         returnType: dto.type,
         reason: dto.reason ?? '',
