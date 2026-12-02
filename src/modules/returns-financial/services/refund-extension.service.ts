@@ -308,7 +308,7 @@ export class RefundExtensionService {
 
       if (processedRefundAmount.gt(remainingAmount)) {
         throw new BadRequestException(
-          `Refund amount (₹${processedRefundAmount}) exceeds the remaining refundable amount (₹${remainingAmount}).`,
+          `Refund amount (AED${processedRefundAmount}) exceeds the remaining refundable amount (AED${remainingAmount}).`,
         );
       }
 

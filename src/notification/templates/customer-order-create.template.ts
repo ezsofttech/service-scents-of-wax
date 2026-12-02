@@ -16,7 +16,7 @@ export class CustomerOrderCreateTemplate {
 
     const summaryItems = [
       { label: 'Order Number', value: `#${params.orderNumber}`, isBold: true },
-      { label: 'Total Amount', value: isNaN(amountNum) ? `₹${params.totalAmount}` : amountNum, isHighlighted: true },
+      { label: 'Total Amount', value: isNaN(amountNum) ? `AED${params.totalAmount}` : amountNum, isHighlighted: true },
     ];
 
     const warningBox = params.isOnlinePayment

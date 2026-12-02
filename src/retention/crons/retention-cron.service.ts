@@ -69,7 +69,7 @@ export class RetentionCronService {
           payload: {
             campaignId,
             title: 'We Miss You! Special Win-back Offer Inside',
-            body: 'It has been a while since your last purchase. Use code GF-MISSYOU for an exclusive ₹100 discount!',
+            body: 'It has been a while since your last purchase. Use code GF-MISSYOU for an exclusive AED100 discount!',
           },
         });
 
@@ -167,7 +167,7 @@ export class RetentionCronService {
           await this.prisma.$transaction(async (tx) => {
             await tx.discount.create({
               data: {
-                name: `Win-Back 60 Days Coupon (₹${couponVal})`,
+                name: `Win-Back 60 Days Coupon (AED${couponVal})`,
                 code: couponCode,
                 type: 'FIXED_AMOUNT',
                 scope: 'CART',
@@ -187,7 +187,7 @@ export class RetentionCronService {
               payload: {
                 campaignId,
                 title: 'A Special gift for you!',
-                body: `We really want you back! Use code ${couponCode} to get ₹100 off on your next purchase.`,
+                body: `We really want you back! Use code ${couponCode} to get AED100 off on your next purchase.`,
               },
             });
           });
@@ -204,7 +204,7 @@ export class RetentionCronService {
           await this.prisma.$transaction(async (tx) => {
             await tx.discount.create({
               data: {
-                name: `Final Comeback 120 Days Coupon (₹${couponVal})`,
+                name: `Final Comeback 120 Days Coupon (AED${couponVal})`,
                 code: couponCode,
                 type: 'FIXED_AMOUNT',
                 scope: 'CART',
@@ -223,8 +223,8 @@ export class RetentionCronService {
               type: 'WIN_BACK',
               payload: {
                 campaignId,
-                title: 'Final comeback offer - ₹150 discount!',
-                body: `This is our final invite to get you back. Use coupon ${couponCode} for ₹150 off on anything in store.`,
+                title: 'Final comeback offer - AED150 discount!',
+                body: `This is our final invite to get you back. Use coupon ${couponCode} for AED150 off on anything in store.`,
               },
             });
           });

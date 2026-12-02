@@ -488,7 +488,7 @@ export class ExchangeExtensionService {
               method: refundMethod,
               status: RefundStatus.PROCESSED,
               processedAt: new Date(),
-              remarks: `Refund difference of ₹${refundDiff} for lower-value exchange.`,
+              remarks: `Refund difference of AED${refundDiff} for lower-value exchange.`,
             },
           });
 

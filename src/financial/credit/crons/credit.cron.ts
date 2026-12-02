@@ -123,12 +123,12 @@ export class CreditCron {
         const dueListDetails = dues
           .map(
             (due) =>
-              `- ID: ${due.id} (Outstanding: ₹${Number(due.outstanding).toLocaleString('en-IN', { minimumFractionDigits: 2 })}, Due: ${due.dueDate.toLocaleDateString()})`,
+              `- ID: ${due.id} (Outstanding: AED${Number(due.outstanding).toLocaleString('en-IN', { minimumFractionDigits: 2 })}, Due: ${due.dueDate.toLocaleDateString()})`,
           )
           .join('\n');
 
         const title = `⚠️ Overdue Credit Payment Alert`;
-        const body = `You have ${count} overdue credit payment(s) totaling ₹${totalOverdue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}. Please clear them immediately to avoid any business interruption.\n\nDetails:\n${dueListDetails}`;
+        const body = `You have ${count} overdue credit payment(s) totaling AED${totalOverdue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}. Please clear them immediately to avoid any business interruption.\n\nDetails:\n${dueListDetails}`;
 
         await this.roleBasedNotificationService.notifyFranchiseOwner(
           franchiseId,

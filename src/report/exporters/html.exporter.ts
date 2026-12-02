@@ -79,8 +79,8 @@ export class HtmlExporter {
               ? kpi.value
               : parseFloat(String(kpi.value));
           displayVal = isNaN(num)
-            ? '₹0.00'
-            : `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            ? 'AED0.00'
+            : `AED${num.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
         } else if (kpi.type === 'percentage') {
           displayVal = `${kpi.value}%`;
         } else if (kpi.type === 'number') {
@@ -138,7 +138,7 @@ export class HtmlExporter {
                 typeof val === 'number' ? val : parseFloat(String(val));
               cellContent = isNaN(num)
                 ? '0.00'
-                : `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+                : `AED${num.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
             } else if (col.type === 'date') {
               cellContent = val
                 ? new Date(val).toLocaleDateString('en-IN', {

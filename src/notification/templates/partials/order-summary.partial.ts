@@ -14,7 +14,7 @@ export class OrderSummaryPartial {
       const borderStyle = isLast ? '' : 'border-bottom: 1px solid #e2e8f0;';
       const color = item.isHighlighted ? accentColor : '#0f172a';
       const weight = (item.isBold || item.isHighlighted) ? '700' : '400';
-      const val = typeof item.value === 'number' ? `₹${item.value.toFixed(2)}` : item.value;
+      const val = typeof item.value === 'number' ? `AED${item.value.toFixed(2)}` : item.value;
 
       rowsHtml += `
         <tr>

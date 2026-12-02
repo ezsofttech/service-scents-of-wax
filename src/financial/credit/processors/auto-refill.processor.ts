@@ -160,7 +160,7 @@ export class CreditAutoRefillProcessor {
       });
 
       this.logger.log(
-        `[CreditAutoRefillProcessor] Auto-refilled ₹${refillAmount} for franchise ${franchiseId}`,
+        `[CreditAutoRefillProcessor] Auto-refilled AED${refillAmount} for franchise ${franchiseId}`,
       );
     } catch (error) {
       this.logger.error(

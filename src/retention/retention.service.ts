@@ -517,7 +517,7 @@ export class RetentionService {
       const pointsExpiryDate = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
 
       // 2. Award Points
-      // Spend points (1 point per ₹100 spend)
+      // Spend points (1 point per AED100 spend)
       const spendPoints = Math.floor(orderTotal / 100);
       if (spendPoints > 0) {
         pointsAwarded += spendPoints;
@@ -1041,7 +1041,7 @@ export class RetentionService {
       // 3. Create Coupon in database
       const coupon = await tx.discount.create({
         data: {
-          name: `Loyalty Points Reward Coupon (₹${couponVal})`,
+          name: `Loyalty Points Reward Coupon (AED${couponVal})`,
           code: couponCode,
           type: 'FIXED_AMOUNT',
           scope: 'CART',
@@ -1092,7 +1092,7 @@ export class RetentionService {
         await this.notificationService.notify({
           userId: customer.userId,
           title: 'Points Redeemed successfully',
-          body: `You have redeemed ${pointsToRedeem} points for a ₹${couponVal} coupon! Your code is: ${couponCode}`,
+          body: `You have redeemed ${pointsToRedeem} points for a AED${couponVal} coupon! Your code is: ${couponCode}`,
           type: NotificationType.SYSTEM,
         });
       }
@@ -1721,7 +1721,7 @@ export class RetentionService {
       await this.prisma.$transaction(async (tx) => {
         await tx.discount.create({
           data: {
-            name: `Abandoned Cart Recovery Coupon (₹${couponVal})`,
+            name: `Abandoned Cart Recovery Coupon (AED${couponVal})`,
             code: couponCode,
             type: 'FIXED_AMOUNT',
             scope: 'CART',

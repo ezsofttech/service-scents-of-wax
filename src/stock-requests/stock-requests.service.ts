@@ -3075,10 +3075,10 @@ Payment processed successfully.
 
 Stock Request: ${stockRequestId}
 
-• Total Amount: ₹${totalAmount.toFixed(2)}
-• Cash Paid: ₹${cashAmount.toFixed(2)}
-• Credit Used: ₹${deductedAmount.toFixed(2)}
-• Remaining: ₹${remainingAmount.toFixed(2)}
+• Total Amount: AED${totalAmount.toFixed(2)}
+• Cash Paid: AED${cashAmount.toFixed(2)}
+• Credit Used: AED${deductedAmount.toFixed(2)}
+• Remaining: AED${remainingAmount.toFixed(2)}
 • Payment Method: ${paymentMethod}
 ${paymentReference ? `• Reference: ${paymentReference}` : ''}
 ${reason ? `• Reason: ${reason}` : ''}
@@ -3249,7 +3249,7 @@ ${reason ? `• Reason: ${reason}` : ''}
 
         if (cashAmount > remainingBefore) {
           throw new BadRequestException(
-            `Cash amount cannot exceed remaining payable amount ₹${remainingBefore}`,
+            `Cash amount cannot exceed remaining payable amount AED${remainingBefore}`,
           );
         }
 

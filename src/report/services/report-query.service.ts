@@ -312,7 +312,7 @@ export class ReportQueryService {
     const records: any[] = [];
     for (let i = 0; i < topLimit; i++) {
       const customerVal = topCustomersList[i]
-        ? `${topCustomersList[i].customer?.name ?? 'N/A'} (Spend: ₹${Number(topCustomersList[i].totalSpend).toFixed(2)})`
+        ? `${topCustomersList[i].customer?.name ?? 'N/A'} (Spend: AED${Number(topCustomersList[i].totalSpend).toFixed(2)})`
         : '';
 
       const productVal =
@@ -322,7 +322,7 @@ export class ReportQueryService {
 
       const franchiseVal =
         topFranchisesGroup[i] && topFranchisesGroup[i].franchiseId
-          ? `${franchiseMap.get(topFranchisesGroup[i].franchiseId) ?? 'Unknown Franchise'} (Revenue: ₹${Number(topFranchisesGroup[i]._sum?.total ?? 0).toFixed(2)})`
+          ? `${franchiseMap.get(topFranchisesGroup[i].franchiseId) ?? 'Unknown Franchise'} (Revenue: AED${Number(topFranchisesGroup[i]._sum?.total ?? 0).toFixed(2)})`
           : '';
 
       const brandVal =
