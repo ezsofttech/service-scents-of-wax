@@ -137,7 +137,7 @@ export class HtmlExporter {
               const num =
                 typeof val === 'number' ? val : parseFloat(String(val));
               cellContent = isNaN(num)
-                ? '₹0.00'
+                ? '0.00'
                 : `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
             } else if (col.type === 'date') {
               cellContent = val

@@ -84,6 +84,8 @@ function parseCorsOrigins(): string[] | boolean {
     'http://192.168.29.151:8080',
     'https://web-unboxio.ezzme.com',
     'https://admin-unboxio.ezzme.com',
+    'https://www.scentsofwax.com',
+    'https://admin.scentsofwax.com',
     'https://giftfactory-web.onrender.com',
     'https://dev-franchise.ezzme.com/',
     'https://dev-admin.ezzme.com',
