@@ -54,7 +54,7 @@ export class ExcelExporter {
    </Borders>
   </Style>
   <Style ss:ID="Currency">
-   <NumberFormat ss:Format="&quot;₹&quot;#,##0.00;[Red]-&quot;₹&quot;#,##0.00;&quot;₹&quot;0.00"/>
+   <NumberFormat ss:Format="&quot;AED&quot;#,##0.00;[Red]-&quot;AED&quot;#,##0.00;&quot;AED&quot;0.00"/>
   </Style>
   <Style ss:ID="Number">
    <NumberFormat ss:Format="#,##0"/>

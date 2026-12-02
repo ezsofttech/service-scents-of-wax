@@ -331,7 +331,7 @@ export function normalizeText(text: string): string {
 
 /**
  * Extract price and keywords from query
- * Handles: "under 1000", "less than 5000", "₹1000", "1000 rupee", "budget 5000"
+ * Handles: "under 1000", "less than 5000", "AED1000", "1000 rupee", "budget 5000"
  */
 export function extractPriceFromQuery(query: string): {
   price?: number;
@@ -350,13 +350,13 @@ export function extractPriceFromQuery(query: string): {
   }
 
   // Pattern: "[price] rupee/rs/rupees"
-  priceMatch = normalized.match(/(\d+)\s*(?:rupee|rs|₹|rupees?)/);
+  priceMatch = normalized.match(/(\d+)\s*(?:rupee|rs|AED|rupees?)/);
   if (priceMatch) {
     return { price: parseInt(priceMatch[1]), unit: 'exact' };
   }
 
-  // Pattern: "₹[price]"
-  priceMatch = normalized.match(/₹\s*(\d+)/);
+  // Pattern: "AED[price]"
+  priceMatch = normalized.match(/AED\s*(\d+)/);
   if (priceMatch) {
     return { price: parseInt(priceMatch[1]), unit: 'exact' };
   }
@@ -397,7 +397,7 @@ export function extractSearchIntent(query: string): {
     .replace(/\brupee\b/gi, '')
     .replace(/\brupees\b/gi, '')
     .replace(/\brs\b/gi, '')
-    .replace(/\b₹\b/gi, '')
+    .replace(/\bAED\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
 

@@ -45,10 +45,10 @@ export class RevenueHtmlBuilder {
   }
 
   private static formatCurrency(amount: number | string | null | undefined): string {
-    if (amount == null) return '₹0.00';
+    if (amount == null) return 'AED0.00';
     const num = typeof amount === 'number' ? amount : parseFloat(String(amount));
-    if (isNaN(num)) return '₹0.00';
-    return `₹${num.toLocaleString('en-IN', {
+    if (isNaN(num)) return 'AED0.00';
+    return `AED${num.toLocaleString('en-IN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;

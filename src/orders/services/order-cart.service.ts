@@ -207,7 +207,7 @@ export class OrderCartService {
 
             const coupon = await tx.discount.create({
               data: {
-                name: `Loyalty Points Auto-Redeem (₹${discountValue})`,
+                name: `Loyalty Points Auto-Redeem (AED${discountValue})`,
                 code: appliedDiscountCode,
                 type: 'FIXED_AMOUNT',
                 scope: 'CART',
@@ -234,7 +234,7 @@ export class OrderCartService {
                 customerId: user.customerId,
                 points: -pointsToRedeem,
                 type: LoyaltyTransactionType.REDEMPTION,
-                description: `Auto-redeemed ${pointsToRedeem} points at checkout for ₹${discountValue} discount`,
+                description: `Auto-redeemed ${pointsToRedeem} points at checkout for AED${discountValue} discount`,
                 referenceId: coupon.id,
               },
             });

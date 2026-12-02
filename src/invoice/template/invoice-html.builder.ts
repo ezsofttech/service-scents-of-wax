@@ -60,10 +60,10 @@ export class InvoiceHtmlBuilder {
   private static formatCurrency(
     amount: number | string | null | undefined,
   ): string {
-    if (amount == null) return '₹0.00';
+    if (amount == null) return 'AED0.00';
     const num =
       typeof amount === 'number' ? amount : parseFloat(String(amount));
-    return isNaN(num) ? '₹0.00' : `₹${num.toFixed(2)}`;
+    return isNaN(num) ? 'AED0.00' : `AED${num.toFixed(2)}`;
   }
 
   private static formatAddress(addr?: AddressSnapshot | null): string {

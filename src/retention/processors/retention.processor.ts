@@ -73,7 +73,7 @@ export class RetentionProcessor extends WorkerHost {
             payload: {
               campaignId: data.abandonedCartId,
               title: 'Items left in your cart!',
-              body: `We noticed you left some items in your cart. Complete your purchase now and use coupon ${data.couponCode} for ₹50 off!`,
+              body: `We noticed you left some items in your cart. Complete your purchase now and use coupon ${data.couponCode} for AED50 off!`,
             },
           });
           break;

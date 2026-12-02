@@ -624,7 +624,7 @@ export class OrderPaymentService {
       }
       const attachment = await this.getInvoicePdfAttachmentForOrder(orderNumber);
       const title = `Order Confirmed ✓ - ${orderNumber} | ${this.configService.get('PLATFORM_NAME', 'ScentsOfWax')}`;
-      const body = `Your order ${orderNumber} has been confirmed. Amount Paid: ₹${amount.toFixed(2)}`;
+      const body = `Your order ${orderNumber} has been confirmed. Amount Paid: AED${amount.toFixed(2)}`;
       const htmlContent = this.getOrderConfirmationEmail(
         customerName,
         orderNumber,

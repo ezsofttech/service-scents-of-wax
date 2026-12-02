@@ -168,8 +168,8 @@ export function generateQcReportHtml(data: QcReportData): string {
         <td class="text-center font-medium">${index + 1}</td>
         <td class="text-left"><div class="product-title">${escapeHtml(itemName)}</div></td>
         <td class="text-right font-semibold">${item.orderedQty}</td>
-        <td class="text-right font-medium">₹${Number(item.unitCost || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-right font-semibold">₹${Number(item.lineTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="text-right font-medium">AED${Number(item.unitCost || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td class="text-right font-semibold">AED${Number(item.lineTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       </tr>
     `;
   }).join('');
@@ -765,7 +765,7 @@ export function generateQcReportHtml(data: QcReportData): string {
         <div><strong>Status:</strong> ${getStatusBadge(data.poStatus || 'N/A')}</div>
         <div><strong>Expected Delivery:</strong> ${escapeHtml(data.expectedDeliveryDate || 'N/A')}</div>
         <div><strong>Currency:</strong> ${escapeHtml(data.currency || 'INR')}</div>
-        ${data.totalAmount ? `<div><strong>Total Amount:</strong> ₹${Number(data.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>` : ''}
+        ${data.totalAmount ? `<div><strong>Total Amount:</strong> AED${Number(data.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>` : ''}
       </div>
       ${data.notes ? `<div style="font-size: 9.5px; color: #64748b; margin-bottom: 8px;"><em>PO Notes: ${escapeHtml(data.notes)}</em></div>` : ''}
       <table class="data-table">

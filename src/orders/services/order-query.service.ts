@@ -370,7 +370,7 @@ export class OrderQueryService {
     const rows = (lines as Record<string, unknown>[])
       .map(
         (l) =>
-          `<tr><td>${esc(String(l.name ?? ''))}</td><td>${l.quantity}</td><td class="r">₹${l.unitPrice}</td><td class="r">₹${l.lineSubtotal}</td><td class="r">₹${l.lineTax}</td></tr>`,
+          `<tr><td>${esc(String(l.name ?? ''))}</td><td>${l.quantity}</td><td class="r">AED${l.unitPrice}</td><td class="r">AED${l.lineSubtotal}</td><td class="r">AED${l.lineTax}</td></tr>`,
       )
       .join('');
     return `<!DOCTYPE html><html><head><meta charset="utf-8"/><title>Invoice ${esc(order.orderNumber)}</title>
@@ -381,9 +381,9 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left}.r{text-align:rig
 <h1>Order ${esc(order.orderNumber)}</h1>
 <p class="muted">Status: ${esc(order.status)} · Payment: ${esc(String(order.onlinePaymentStatus ?? '—'))}</p>
 <table><thead><tr><th>Item</th><th>Qty</th><th class="r">Unit</th><th class="r">Subtotal</th><th class="r">GST</th></tr></thead><tbody>${rows}</tbody></table>
-<p><strong>Subtotal:</strong> ₹${totals.subtotal ?? '0.00'}</p>
-<p><strong>CGST:</strong> ₹${totals.cgst ?? '0.00'} · <strong>SGST:</strong> ₹${totals.sgst ?? '0.00'} · <strong>IGST:</strong> ₹${totals.igst ?? '0.00'}</p>
-<p><strong>Grand total:</strong> ₹${totals.grandTotal ?? '0.00'}</p>
+<p><strong>Subtotal:</strong> AED${totals.subtotal ?? '0.00'}</p>
+<p><strong>CGST:</strong> AED${totals.cgst ?? '0.00'} · <strong>SGST:</strong> AED${totals.sgst ?? '0.00'} · <strong>IGST:</strong> AED${totals.igst ?? '0.00'}</p>
+<p><strong>Grand total:</strong> AED${totals.grandTotal ?? '0.00'}</p>
 </body></html>`;
   }
 

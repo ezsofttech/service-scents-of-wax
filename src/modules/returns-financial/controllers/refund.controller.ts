@@ -189,7 +189,7 @@ export class RefundController {
               <tr>
                 <td>Refund #${item.refundNumber || 'N/A'} (Ref: ${item.refundReferenceId || 'N/A'})</td>
                 <td>${item.refundMethod || 'N/A'}</td>
-                <td style="text-align: right;">₹${item.refundAmount ? item.refundAmount.toFixed(2) : '0.00'}</td>
+                <td style="text-align: right;">AED${item.refundAmount ? item.refundAmount.toFixed(2) : '0.00'}</td>
               </tr>
             `,
               )
@@ -197,7 +197,7 @@ export class RefundController {
           </tbody>
         </table>
         <div style="text-align: right; font-size: 18px;">
-          <strong>Total Refunded: ₹${receipt.grandTotal ? Number(receipt.grandTotal).toFixed(2) : '0.00'}</strong>
+          <strong>Total Refunded: AED${receipt.grandTotal ? Number(receipt.grandTotal).toFixed(2) : '0.00'}</strong>
         </div>
         <div class="footer">
           <p>Thank you for shopping with ScentsOfWax.</p>

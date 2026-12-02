@@ -729,7 +729,7 @@ export class OrderAllocationNotificationsService implements OnModuleInit {
           //       <div style="font-family: sans-serif;">
           //         <h2>${adminTitle}</h2>
           //         <p>${adminBody}</p>
-          //         <p>Total amount: ₹${payload.totalAmount}</p>
+          //         <p>Total amount: AED${payload.totalAmount}</p>
           //       </div>
           //     `,
           //   });
@@ -787,7 +787,7 @@ export class OrderAllocationNotificationsService implements OnModuleInit {
             //       <div style="font-family: sans-serif;">
             //         <h2>New order assigned</h2>
             //         <p>Order <strong>${payload.orderNumber}</strong> has been created and assigned to your franchise.</p>
-            //         <p>Total amount: ₹${payload.totalAmount}</p>
+            //         <p>Total amount: AED${payload.totalAmount}</p>
             //         <p>Please log in to manage and fulfill the order.</p>
             //       </div>
             //     `,

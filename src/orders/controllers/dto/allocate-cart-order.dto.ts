@@ -87,7 +87,7 @@ export class AllocateCartOrderDto {
 
   @ApiPropertyOptional({
     description:
-      'Toggle to apply your loyalty points for a discount directly at checkout (10 points = ₹1)',
+      'Toggle to apply your loyalty points for a discount directly at checkout (10 points = AED1)',
     example: false,
   })
   @IsOptional()
