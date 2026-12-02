@@ -1,51 +1,13 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import { getEmailLogoSrc } from './logo.helper';
 
 export class HeaderPartial {
-  private static logoBase64: string | null = null;
-
-  private static getLogoBase64(): string {
-    if (this.logoBase64 !== null) return this.logoBase64;
-    try {
-      const possiblePaths = [
-        path.join(process.cwd(), 'assets', 'GiftFactoryLogo.png'),
-        path.join(__dirname, '..', '..', '..', '..', 'assets', 'GiftFactoryLogo.png'),
-        path.join(__dirname, '..', '..', '..', 'assets', 'GiftFactoryLogo.png'),
-        path.join(__dirname, '..', '..', 'assets', 'GiftFactoryLogo.png'),
-      ];
-
-      const validPath = possiblePaths.find((p) => fs.existsSync(p));
-      if (validPath) {
-        this.logoBase64 = fs.readFileSync(validPath, 'base64');
-      } else {
-        this.logoBase64 = '';
-      }
-    } catch (error) {
-      this.logoBase64 = '';
-    }
-    return this.logoBase64;
-  }
-
   static render(accentColor: string = '#4f46e5') {
-    const awsPrefix = process.env.AWS_PREFIX_URL;
-    const defaultLogoUrl = awsPrefix
-      ? `${awsPrefix.replace(/\/$/, '')}/assets/GiftFactoryLogo.png`
-      : null;
-    const logoUrl = process.env.LOGO_URL || "https://d3ori68ve27vyu.cloudfront.net/assets/GiftFactoryLogo.png" || defaultLogoUrl;
-    let logoSrc = '';
-
-    if (logoUrl) {
-      logoSrc = logoUrl;
-    } else {
-      const logoData = this.getLogoBase64();
-      if (logoData) {
-        logoSrc = `data:image/png;base64,${logoData}`;
-      }
-    }
+    const platformName = process.env.PLATFORM_NAME || 'ScentsOfWax';
+    const logoSrc = getEmailLogoSrc();
 
     const logoHtml = logoSrc
-      ? `<img src="${logoSrc}" alt="ScentsOfWax Logo" style="height: 36px; max-height: 36px; width: auto; display: block;" />`
-      : `<span style="font-size: 20px; font-weight: 800; color: ${accentColor}; letter-spacing: -0.02em;">ScentsOfWax</span>`;
+      ? `<img src="${logoSrc}" alt="${platformName} Logo" style="height: 48px; max-height: 48px; width: auto; display: block;" />`
+      : `<span style="font-size: 20px; font-weight: 800; color: ${accentColor}; letter-spacing: -0.02em;">${platformName}</span>`;
 
     return `
       <!-- Header Logo Row -->

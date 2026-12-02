@@ -42,7 +42,7 @@ export class CustomerOrderCreateTemplate {
       type: NotificationEmailEnum.ORDER,
       title: 'Order Created Successfully',
       buttonText: 'View Order Details',
-      buttonUrl: `${process.env.CUSTOMER_APP_URL || 'https://dev-giftfactory.ezzme.com'}/orders/${params.orderId}`,
+      buttonUrl: `${process.env.CUSTOMER_APP_URL || 'https://www.scentsofwax.com'}/orders/${params.orderId}`,
       body: `
         <p style="margin: 0 0 16px;">Hello${params.ownerName ? ` ${params.ownerName}` : ''},</p>
         <p style="margin: 0 0 16px; line-height: 1.6;">
